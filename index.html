@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#ffdde8">
+<title>有一句话想对你说 💌</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #ffe4ec 0%, #ffd6e7 45%, #e8dcff 100%);
+    color: #5a2a3a;
+    user-select: none; -webkit-user-select: none;
+  }
+  #bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .float-heart {
+    position: absolute; bottom: -40px; font-size: 20px; opacity: .7;
+    animation: rise linear forwards;
+  }
+  @keyframes rise {
+    to { transform: translateY(-115vh) rotate(25deg); opacity: 0; }
+  }
+
+  #start {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+    padding: 24px; text-align: center; transition: opacity .5s;
+  }
+  #start h1 { font-size: 24px; font-weight: 600; letter-spacing: 1px; }
+  #start p { font-size: 15px; opacity: .7; }
+  #openBtn {
+    border: none; cursor: pointer;
+    width: 132px; height: 132px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff8fb1, #ff4f86);
+    color: #fff; font-size: 18px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(255, 79, 134, .45);
+    animation: beat 1.1s ease-in-out infinite;
+  }
+  @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } 45% { transform: scale(1.08); } }
+
+  .pop {
+    position: fixed; z-index: 10; width: 168px;
+    background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 8px 24px rgba(120, 40, 70, .22);
+    animation: popIn .35s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes popIn { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .pop .bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 8px; font-size: 11px; color: #fff;
+  }
+  .pop .x {
+    width: 18px; height: 18px; line-height: 16px; text-align: center;
+    border-radius: 50%; background: rgba(255,255,255,.35); font-size: 12px; cursor: pointer;
+  }
+  .pop .msg { padding: 14px 10px 16px; text-align: center; font-size: 17px; font-weight: 600; }
+  .pop.closing { animation: popOut .2s ease-in forwards; }
+  @keyframes popOut { to { transform: scale(.3); opacity: 0; } }
+
+  #finale {
+    position: fixed; inset: 0; z-index: 9999; display: none;
+    flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: rgba(255, 230, 240, .82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    text-align: center; padding: 24px;
+  }
+  #finale.show { display: flex; animation: fade .6s both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  #finale .big { font-size: 96px; animation: beat 1.1s ease-in-out infinite; }
+  #finale h2 { font-size: 28px; color: #e83e74; }
+  #finale p { font-size: 16px; opacity: .75; }
+  #again {
+    margin-top: 8px; border: none; border-radius: 999px; padding: 12px 28px;
+    background: #ff4f86; color: #fff; font-size: 16px; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(255, 79, 134, .4);
+  }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<div id="start">
+  <h1>有一句话想对你说 💌</h1>
+  <button id="openBtn">点我打开</button>
+  <p>（准备好了再点哦）</p>
+</div>
+
+<div id="finale">
+  <div class="big">💖</div>
+  <h2>全世界，我只爱你</h2>
+  <p>今天爱你，明天也爱你，每一天都爱你</p>
+  <button id="again">再看一遍</button>
+</div>
+
+<script>
+  const messages = [
+    "我爱你", "只爱你", "喜欢你", "超喜欢你", "超级无敌喜欢你",
+    "想你了", "好想你", "最爱你", "一直爱你", "永远爱你",
+    "你是我的宝贝", "你最可爱", "抱抱你", "亲亲你", "想见你",
+    "每天都爱你", "爱你一万年", "只喜欢你一个", "你是唯一", "心里全是你",
+    "满眼都是你", "今天也很爱你", "比昨天更爱你", "被你偷走了心", "我的心归你啦",
+    "爱你哟 ❤", "喜欢你喜欢你", "超~爱~你~", "宝宝我爱你", "你是我的全世界"
+  ];
+  const themes = [
+    "#ff4f86", "#ff7aa2", "#f06292", "#ba68c8", "#9575cd",
+    "#ff8a65", "#ec407a", "#e57373", "#7e57c2", "#f48fb1"
+  ];
+  const emojis = ["💗", "💕", "💖", "💘", "💝", "💓", "🌹", "✨", "🥰", "😘"];
+
+  const MAX_POPS = 60;
+  let count = 0, timer = null, running = false;
+
+  // background floating hearts
+  const bg = document.getElementById("bg");
+  function floatHeart() {
+    const h = document.createElement("div");
+    h.className = "float-heart";
+    h.textContent = emojis[Math.floor(Math.random() * 6)];
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = 14 + Math.random() * 18 + "px";
+    h.style.animationDuration = 6 + Math.random() * 5 + "s";
+    bg.appendChild(h);
+    setTimeout(() => h.remove(), 12000);
+  }
+  setInterval(floatHeart, 500);
+
+  function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function spawn() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const pw = 168, ph = 90;
+    const color = rand(themes);
+    const pop = document.createElement("div");
+    pop.className = "pop";
+    pop.style.left = Math.max(4, Math.random() * (w - pw - 8)) + "px";
+    pop.style.top = Math.max(4, Math.random() * (h - ph - 8)) + "px";
+    pop.style.zIndex = 10 + count;
+    pop.innerHTML =
+      '<div class="bar" style="background:' + color + '"><span>' + rand(emojis) + ' 来自我的消息</span><span class="x">×</span></div>' +
+      '<div class="msg" style="color:' + color + '">' + messages[count % messages.length] + '</div>';
+    pop.querySelector(".x").addEventListener("click", (e) => {
+      e.stopPropagation();
+      pop.classList.add("closing");
+      setTimeout(() => pop.remove(), 200);
+      // 关一个，冒两个
+      if (running) { spawn(); setTimeout(spawn, 150); }
+    });
+    document.body.appendChild(pop);
+    count++;
+    if (navigator.vibrate && count % 6 === 0) navigator.vibrate(15);
+  }
+
+  function loop() {
+    if (count >= MAX_POPS) { finish(); return; }
+    spawn();
+    // 越来越快
+    const delay = Math.max(70, 420 - count * 9);
+    timer = setTimeout(loop, delay);
+  }
+
+  function start() {
+    const s = document.getElementById("start");
+    s.style.opacity = 0;
+    setTimeout(() => s.style.display = "none", 500);
+    running = true; count = 0;
+    loop();
+  }
+
+  function finish() {
+    running = false;
+    clearTimeout(timer);
+    setTimeout(() => document.getElementById("finale").classList.add("show"), 600);
+  }
+
+  function restart() {
+    document.querySelectorAll(".pop").forEach(p => p.remove());
+    document.getElementById("finale").classList.remove("show");
+    running = true; count = 0;
+    loop();
+  }
+
+  document.getElementById("openBtn").addEventListener("click", start);
+  document.getElementById("again").addEventListener("click", restart);
+</script>
+</body>
+</html>
